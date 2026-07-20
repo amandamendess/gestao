@@ -1,0 +1,240 @@
+<template>
+  <section class="products-detail-page">
+    <header class="page-header">
+      <div>
+        <h2>Detalhes do produto</h2>
+        <p>Visualize os dados completos do produto.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="secondary" @click="goBack">Voltar</button>
+        <button type="button" class="primary" @click="goEdit">Editar</button>
+      </div>
+    </header>
+
+    <p v-if="loading" class="loading">Carregando produto...</p>
+
+    <article v-else-if="product" class="card">
+      <h3>{{ product.name }}</h3>
+      <p class="subline">SKU: {{ product.sku }}</p>
+
+      <div class="grid">
+        <div>
+          <strong>Código de barras</strong>
+          <p>{{ product.barcode || "Não informado" }}</p>
+        </div>
+        <div>
+          <strong>Status</strong>
+          <p>{{ product.status_label || "Não informado" }}</p>
+        </div>
+        <div>
+          <strong>Categoria</strong>
+          <p>{{ product.category?.name || "Não informado" }}</p>
+        </div>
+        <div>
+          <strong>Unidade de medida</strong>
+          <p>
+            <template v-if="product.measurement_unit">
+              {{ product.measurement_unit.name }} ({{
+                product.measurement_unit.abbreviation
+              }})
+            </template>
+            <template v-else>Não informado</template>
+          </p>
+        </div>
+        <div>
+          <strong>Preço de custo</strong>
+          <p>{{ formatCurrencyBRL(product.cost_price) }}</p>
+        </div>
+        <div>
+          <strong>Preço de venda</strong>
+          <p>{{ formatCurrencyBRL(product.sale_price) }}</p>
+        </div>
+        <div>
+          <strong>Margem estimada</strong>
+          <p>{{ marginLabel }}</p>
+        </div>
+        <div>
+          <strong>Estoque mínimo</strong>
+          <p>{{ formatStock(product.minimum_stock) }}</p>
+        </div>
+      </div>
+
+      <h4>Descrição</h4>
+      <p>{{ product.description || "Não informado" }}</p>
+
+      <h4>Observações</h4>
+      <p>{{ product.notes || "Não informado" }}</p>
+
+      <div class="dates">
+        <small>Criado em: {{ formatDate(product.created_at) }}</small>
+        <small>Atualizado em: {{ formatDate(product.updated_at) }}</small>
+      </div>
+    </article>
+  </section>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import Swal from "sweetalert2";
+import ProductService from "../../service/ProductService";
+import { formatCurrencyBRL } from "../../utils/currency";
+
+const route = useRoute();
+const router = useRouter();
+
+const loading = ref(true);
+const product = ref(null);
+
+const formatDate = (value) => {
+  if (!value) {
+    return "Não informado";
+  }
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
+};
+
+const formatStock = (value) => {
+  const parsed = Number(value || 0);
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 3,
+  }).format(parsed);
+};
+
+const marginLabel = computed(() => {
+  if (!product.value) {
+    return "Não informado";
+  }
+
+  const cost = Number(product.value.cost_price || 0);
+  const sale = Number(product.value.sale_price || 0);
+  const marginValue = sale - cost;
+
+  if (cost <= 0) {
+    return `${formatCurrencyBRL(marginValue)} • Margem não calculada`;
+  }
+
+  const marginPercent = (marginValue / cost) * 100;
+  return `${formatCurrencyBRL(marginValue)} • ${marginPercent.toFixed(2)}%`;
+});
+
+const loadProduct = async () => {
+  loading.value = true;
+
+  try {
+    const response = await ProductService.get(route.params.id);
+    product.value = response.data.result;
+  } catch {
+    await Swal.fire("Erro", "Produto não encontrado.", "error");
+    await router.replace({ name: "products.index" });
+  } finally {
+    loading.value = false;
+  }
+};
+
+const goBack = () => router.push({ name: "products.index" });
+const goEdit = () =>
+  router.push({ name: "products.edit", params: { id: route.params.id } });
+
+onMounted(loadProduct);
+</script>
+
+<style scoped>
+.products-detail-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+button.secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.subline {
+  color: #6b7280;
+}
+
+.grid {
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid p {
+  margin: 6px 0 0;
+}
+
+h4 {
+  margin: 12px 0 6px;
+}
+
+.dates {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #6b7280;
+}
+
+.loading {
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
