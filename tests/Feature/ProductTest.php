@@ -401,6 +401,6 @@ class ProductTest extends TestCase
             ->assertJsonPath('data.summary.products.value', $expectedTotal)
             ->assertJsonPath('data.summary.products_active.value', $expectedActive)
             ->assertJsonPath('data.summary.products_inactive.value', $expectedInactive)
-            ->assertJsonPath('data.summary.low_stock.available', false);
+            ->assertJsonPath('data.summary.low_stock.available', true);
     }
 }

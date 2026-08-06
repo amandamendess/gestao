@@ -92,7 +92,16 @@ class ProductController extends Controller
      */
     public function show(Product $product): JsonResponse
     {
-        $product->load(['category:id,name,status', 'measurementUnit:id,name,abbreviation,allows_decimal,status']);
+        $product->load([
+            'category:id,name,status',
+            'measurementUnit:id,name,abbreviation,allows_decimal,status',
+            'stock:id,product_id,quantity,updated_at',
+            'stockMovements' => fn ($query) => $query
+                ->with(['user:usu_cod,usu_name'])
+                ->latest('created_at')
+                ->latest('id')
+                ->limit(5),
+        ]);
 
         return response()->json([
             'status' => 'ok',

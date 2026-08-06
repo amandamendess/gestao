@@ -68,6 +68,10 @@ class DashboardSummaryTest extends TestCase
     {
         $user = $this->makeUser();
 
+        DB::table('sale_items')->delete();
+        DB::table('purchase_items')->delete();
+        DB::table('stock_movements')->delete();
+        DB::table('product_stocks')->delete();
         DB::table('products')->delete();
 
         $response = $this->actingAs($user)->getJson('/api/dashboard/summary');

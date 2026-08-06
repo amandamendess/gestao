@@ -2,9 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 import Layout from '../components/layouts/Layout.vue';
 import Login from '../views/Login.vue';
 import Dashboard from '../views/Dashboard.vue';
-import Stock from '../views/Stock.vue';
 import SendMessage from '../views/SendMessage.vue';
 import ModulePlaceholderView from '../views/ModulePlaceholderView.vue';
+import StockOverviewView from '../views/stock/StockOverviewView.vue';
+import StockMovementsView from '../views/stock/StockMovementsView.vue';
+import StockEntryView from '../views/stock/StockEntryView.vue';
+import StockExitView from '../views/stock/StockExitView.vue';
+import StockAdjustmentView from '../views/stock/StockAdjustmentView.vue';
 import CustomerListView from '../views/customers/CustomerListView.vue';
 import CustomerCreateView from '../views/customers/CustomerCreateView.vue';
 import CustomerDetailView from '../views/customers/CustomerDetailView.vue';
@@ -23,6 +27,15 @@ import ProductListView from '../views/products/ProductListView.vue';
 import ProductCreateView from '../views/products/ProductCreateView.vue';
 import ProductDetailView from '../views/products/ProductDetailView.vue';
 import ProductEditView from '../views/products/ProductEditView.vue';
+import SaleListView from '../views/sales/SaleListView.vue';
+import SaleCreateView from '../views/sales/SaleCreateView.vue';
+import SaleEditView from '../views/sales/SaleEditView.vue';
+import SaleDetailView from '../views/sales/SaleDetailView.vue';
+import PurchaseListView from '../views/purchases/PurchaseListView.vue';
+import PurchaseCreateView from '../views/purchases/PurchaseCreateView.vue';
+import PurchaseEditView from '../views/purchases/PurchaseEditView.vue';
+import PurchaseDetailView from '../views/purchases/PurchaseDetailView.vue';
+import PurchaseReceiveView from '../views/purchases/PurchaseReceiveView.vue';
 import { fetchAuthenticatedUser } from '../service/AuthService';
 
 const placeholder = (title, description) => ({
@@ -163,38 +176,86 @@ const routes = [
       {
         path: 'estoque',
         name: 'inventory.overview',
-        component: Stock,
-        meta: { title: 'Estoque' }
+        component: StockOverviewView,
+        meta: { title: 'Estoque', description: 'Estoque / Visão geral' }
       },
       {
         path: 'estoque/movimentacoes',
         name: 'inventory.movements',
-        ...placeholder('Movimentações de Estoque', 'Entradas, saídas e ajustes de estoque.')
+        component: StockMovementsView,
+        meta: { title: 'Movimentações de estoque', description: 'Estoque / Movimentações' }
       },
       {
-        path: 'estoque/inventario',
-        name: 'inventory.audit',
-        ...placeholder('Inventário', 'Contagem e conferencia de estoque.')
+        path: 'estoque/entrada',
+        name: 'inventory.entry',
+        component: StockEntryView,
+        meta: { title: 'Nova entrada', description: 'Estoque / Nova entrada' }
+      },
+      {
+        path: 'estoque/saida',
+        name: 'inventory.exit',
+        component: StockExitView,
+        meta: { title: 'Nova saída', description: 'Estoque / Nova saída' }
+      },
+      {
+        path: 'estoque/ajuste',
+        name: 'inventory.adjustment',
+        component: StockAdjustmentView,
+        meta: { title: 'Ajuste de estoque', description: 'Estoque / Ajuste' }
+      },
+      {
+        path: 'vendas',
+        name: 'sales.index',
+        component: SaleListView,
+        meta: { title: 'Vendas', description: 'Vendas' }
       },
       {
         path: 'vendas/nova',
-        name: 'sales.new',
-        ...placeholder('Nova venda', 'Registro de novas vendas.')
+        name: 'sales.create',
+        component: SaleCreateView,
+        meta: { title: 'Nova venda', description: 'Vendas / Nova venda' }
       },
       {
-        path: 'vendas/pedidos',
-        name: 'sales.orders',
-        ...placeholder('Pedidos de venda', 'Acompanhamento de pedidos de venda.')
+        path: 'vendas/:id',
+        name: 'sales.show',
+        component: SaleDetailView,
+        meta: { title: 'Detalhes da venda', description: 'Vendas / Detalhes' }
+      },
+      {
+        path: 'vendas/:id/editar',
+        name: 'sales.edit',
+        component: SaleEditView,
+        meta: { title: 'Editar venda', description: 'Vendas / Editar venda' }
+      },
+      {
+        path: 'compras',
+        name: 'purchases.index',
+        component: PurchaseListView,
+        meta: { title: 'Compras', description: 'Compras' }
       },
       {
         path: 'compras/nova',
-        name: 'purchases.new',
-        ...placeholder('Nova compra', 'Registro de novas compras.')
+        name: 'purchases.create',
+        component: PurchaseCreateView,
+        meta: { title: 'Nova compra', description: 'Compras / Nova compra' }
       },
       {
-        path: 'compras/pedidos',
-        name: 'purchases.orders',
-        ...placeholder('Pedidos de compra', 'Acompanhamento de pedidos de compra.')
+        path: 'compras/:id',
+        name: 'purchases.show',
+        component: PurchaseDetailView,
+        meta: { title: 'Detalhes da compra', description: 'Compras / Detalhes' }
+      },
+      {
+        path: 'compras/:id/editar',
+        name: 'purchases.edit',
+        component: PurchaseEditView,
+        meta: { title: 'Editar compra', description: 'Compras / Editar compra' }
+      },
+      {
+        path: 'compras/:id/receber',
+        name: 'purchases.receive',
+        component: PurchaseReceiveView,
+        meta: { title: 'Recebimento da compra', description: 'Compras / Recebimento' }
       },
       {
         path: 'financeiro/contas-receber',

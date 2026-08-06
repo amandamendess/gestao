@@ -62,6 +62,90 @@
       <h4>Descrição</h4>
       <p>{{ product.description || "Não informado" }}</p>
 
+      <h4>Estoque</h4>
+      <div class="grid">
+        <div>
+          <strong>Saldo atual</strong>
+          <p>
+            {{
+              formatQuantity(product.current_stock, product.measurement_unit)
+            }}
+          </p>
+        </div>
+        <div>
+          <strong>Estoque mínimo</strong>
+          <p>
+            {{
+              formatQuantity(product.minimum_stock, product.measurement_unit)
+            }}
+          </p>
+        </div>
+        <div>
+          <strong>Situação do estoque</strong>
+          <p>{{ product.stock_status_label || "Não informado" }}</p>
+        </div>
+      </div>
+
+      <div class="stock-actions">
+        <button type="button" class="secondary" @click="goStockEntry">
+          Cadastrar
+        </button>
+        <button type="button" class="secondary" @click="goStockExit">
+          Saída
+        </button>
+        <button type="button" class="secondary" @click="goStockAdjustment">
+          Editar
+        </button>
+        <button type="button" class="secondary" @click="goStockMovements">
+          Ver histórico completo
+        </button>
+      </div>
+
+      <h4>Últimas movimentações</h4>
+      <div v-if="product.recent_stock_movements?.length" class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Quantidade</th>
+              <th>Saldo anterior</th>
+              <th>Novo saldo</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="movement in product.recent_stock_movements"
+              :key="movement.id"
+            >
+              <td>{{ formatDate(movement.created_at) }}</td>
+              <td>{{ movement.type_label }}</td>
+              <td>
+                {{
+                  formatQuantity(movement.quantity, product.measurement_unit)
+                }}
+              </td>
+              <td>
+                {{
+                  formatQuantity(
+                    movement.previous_stock,
+                    product.measurement_unit
+                  )
+                }}
+              </td>
+              <td>
+                {{
+                  formatQuantity(movement.new_stock, product.measurement_unit)
+                }}
+              </td>
+              <td>{{ movement.reason || "Não informado" }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-else>Nenhuma movimentação encontrada.</p>
+
       <h4>Observações</h4>
       <p>{{ product.notes || "Não informado" }}</p>
 
@@ -97,12 +181,15 @@ const formatDate = (value) => {
   }).format(new Date(value));
 };
 
-const formatStock = (value) => {
+const formatQuantity = (value, unit) => {
   const parsed = Number(value || 0);
-  return new Intl.NumberFormat("pt-BR", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 3,
+  const fractionDigits = unit?.allows_decimal ? 3 : 0;
+  const formatted = new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(parsed);
+
+  return unit?.abbreviation ? `${formatted} ${unit.abbreviation}` : formatted;
 };
 
 const marginLabel = computed(() => {
@@ -139,6 +226,26 @@ const loadProduct = async () => {
 const goBack = () => router.push({ name: "products.index" });
 const goEdit = () =>
   router.push({ name: "products.edit", params: { id: route.params.id } });
+const goStockEntry = () =>
+  router.push({
+    name: "inventory.entry",
+    query: { product_id: String(route.params.id) },
+  });
+const goStockExit = () =>
+  router.push({
+    name: "inventory.exit",
+    query: { product_id: String(route.params.id) },
+  });
+const goStockAdjustment = () =>
+  router.push({
+    name: "inventory.adjustment",
+    query: { product_id: String(route.params.id) },
+  });
+const goStockMovements = () =>
+  router.push({
+    name: "inventory.movements",
+    query: { product_id: String(route.params.id) },
+  });
 
 onMounted(loadProduct);
 </script>
@@ -196,6 +303,34 @@ button.secondary {
   padding: 18px;
 }
 
+.stock-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+.table th,
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: left;
+  font-size: 14px;
+}
+
 .subline {
   color: #6b7280;
 }
@@ -234,6 +369,10 @@ h4 {
   }
 
   .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stock-actions {
     grid-template-columns: 1fr;
   }
 }

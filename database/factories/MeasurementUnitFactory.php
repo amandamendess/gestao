@@ -20,7 +20,7 @@ class MeasurementUnitFactory extends Factory
      */
     public function definition(): array
     {
-        $base = strtoupper(fake()->unique()->lexify('??'));
+        $base = strtoupper(substr(uniqid(), -3));
 
         return [
             'name' => fake()->unique()->words(2, true),

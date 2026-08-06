@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -68,6 +70,13 @@ class Product extends Model
                 $product->barcode = preg_replace('/\D+/', '', (string) $product->barcode) ?? '';
             }
         });
+
+        static::created(function (Product $product): void {
+            ProductStock::query()->firstOrCreate(
+                ['product_id' => $product->getKey()],
+                ['quantity' => 0]
+            );
+        });
     }
 
     public function user(): BelongsTo
@@ -93,6 +102,16 @@ class Product extends Model
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by', 'usu_cod');
+    }
+
+    public function stock(): HasOne
+    {
+        return $this->hasOne(ProductStock::class, 'product_id', 'prod_cod');
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class, 'product_id', 'prod_cod');
     }
 
     public function scopeActive($query)

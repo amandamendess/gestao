@@ -90,23 +90,25 @@ const menuGroups = [
     items: [
       { path: "/estoque", label: "Visão geral", icon: "🏬" },
       { path: "/estoque/movimentacoes", label: "Movimentações", icon: "↔️" },
-      { path: "/estoque/inventario", label: "Inventário", icon: "📋" },
+      { path: "/estoque/entrada", label: "Entrada", icon: "⬇️" },
+      { path: "/estoque/saida", label: "Saída", icon: "⬆️" },
+      { path: "/estoque/ajuste", label: "Ajuste", icon: "🛠️" },
     ],
   },
   {
     key: "vendas",
     label: "Vendas",
     items: [
+      { path: "/vendas", label: "Vendas", icon: "🧾" },
       { path: "/vendas/nova", label: "Nova venda", icon: "🛒" },
-      { path: "/vendas/pedidos", label: "Pedidos", icon: "🧾" },
     ],
   },
   {
     key: "compras",
     label: "Compras",
     items: [
+      { path: "/compras", label: "Compras", icon: "🧾" },
       { path: "/compras/nova", label: "Nova compra", icon: "🛍️" },
-      { path: "/compras/pedidos", label: "Pedidos", icon: "📦" },
     ],
   },
   {
